@@ -1,4 +1,4 @@
-cname: Build and push Docker images
+name: Build and push Docker images
 
 on:
   push:
