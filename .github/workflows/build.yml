@@ -36,3 +36,22 @@ jobs:
           tags: |
             k4kaif/${{ matrix.image }}:latest
             k4kaif/${{ matrix.image }}:${{ github.sha }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Put the new image tag in values.yaml
+        run: |
+          sed -i -E "s/tag: ([0-9a-f]{40}|latest)/tag: ${GITHUB_SHA}/" helm/expense-tracker/values.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add helm/expense-tracker/values.yaml
+          git commit -m "Release ${GITHUB_SHA}" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push
