@@ -1,4 +1,4 @@
-name: Build and push Docker images
+name: Build, Scan and Push Docker Images
 
 on:
   push:
@@ -22,13 +22,29 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v4
 
+      - name: Build image locally for scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: k4kaif/${{ matrix.image }}:${{ github.sha }}
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: k4kaif/${{ matrix.image }}:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push ${{ matrix.image }}
+      - name: Push scanned image to Docker Hub
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
