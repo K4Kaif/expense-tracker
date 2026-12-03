@@ -30,7 +30,7 @@ jobs:
           tags: k4kaif/${{ matrix.image }}:${{ github.sha }}
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: k4kaif/${{ matrix.image }}:${{ github.sha }}
           format: table
