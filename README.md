@@ -63,3 +63,16 @@ Argo CD (GitOps CD) ──► 3-Node Kubernetes Cluster (v1.36.3)
 ```bash
 ansible -i ansible/inventory.ini k8s_cluster -m ping
 ansible-playbook -i ansible/inventory.ini ansible/k8s-node-setup.yml -K
+
+
+2. Access Endpoints
+Expense Tracker Web UI: http://expense.local:30081
+
+Grafana Dashboards & Loki Logs: http://192.168.175.144:30300
+
+🧠 Key Engineering Challenges Solved
+Prevented CI/CD Infinite Loops: Configured GitHub Actions manifest commits with [skip ci] so Helm tag updates trigger Argo CD sync without re-triggering CI builds.
+
+Stateful Data Persistence: Deployed PostgreSQL as a Kubernetes StatefulSet backed by local-path PersistentVolumeClaims (PVC) to survive pod restarts.
+
+Resolved Loki Read-Only Root Filesystem Crash: Configured single-binary Loki with a writable emptyDir volume mounted at /var/loki and disabled unused ruler sidecars to fit resource-constrained lab nodes.
