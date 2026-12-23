@@ -9,6 +9,12 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+import json
+from fastapi import UploadFile, File
+from google import genai
+from google.genai import types
+
+
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://expense:expense@db:5432/expenses"
 )
@@ -114,3 +120,38 @@ def summary():
 
 
 app.include_router(router)
+
+@app.post("/api/ai/scan-receipt")
+async def scan_receipt(file: UploadFile = File(...)):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not configured")
+
+    image_bytes = await file.read()
+    client = genai.Client(api_key=api_key)
+
+    prompt = """
+    Extract the expense details from this receipt or UPI payment screenshot.
+    Return ONLY a valid JSON object with these exact keys:
+    - "title": short merchant or item name (string)
+    - "amount": total amount as a number (float)
+    - "category": pick one from ["Food", "Travel", "Shopping", "Bills", "Other"]
+    - "spent_on": date in YYYY-MM-DD format if visible, else null
+    Do not include markdown formatting or extra text.
+    """
+
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                types.Part.from_bytes(
+                    data=image_bytes,
+                    mime_type=file.content_type or "image/jpeg",
+                ),
+                prompt,
+            ],
+        )
+        clean_text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+        return json.loads(clean_text)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Receipt scan failed: {str(e)}")

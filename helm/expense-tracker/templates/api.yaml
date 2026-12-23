@@ -26,6 +26,11 @@ spec:
                   key: POSTGRES_PASSWORD
             - name: DATABASE_URL
               value: postgresql://expense:$(POSTGRES_PASSWORD)@postgres:5432/expenses
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gemini-secret
+                  key: GEMINI_API_KEY
           resources:
             requests:
               cpu: 50m

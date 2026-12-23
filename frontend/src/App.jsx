@@ -15,6 +15,7 @@ function App() {
     category: "Food",
     spent_on: today(),
   });
+  const [scanning, setScanning] = useState(false);
   const [error, setError] = useState("");
 
   async function loadData() {
@@ -37,6 +38,39 @@ function App() {
   }, []);
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  async function handleReceiptUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setScanning(true);
+    setError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/ai/scan-receipt", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Scan failed");
+      const data = await res.json();
+
+      setForm((prev) => ({
+        title: data.title || prev.title,
+        amount: data.amount ? String(data.amount) : prev.amount,
+        category: CATEGORIES.includes(data.category) ? data.category : "Other",
+        spent_on: data.spent_on || prev.spent_on,
+      }));
+    } catch {
+      setError("Could not scan receipt. Please try a clearer image.");
+    } finally {
+      setScanning(false);
+      e.target.value = "";
+    }
+  }
 
   async function addExpense(e) {
     e.preventDefault();
@@ -99,7 +133,28 @@ function App() {
           ))}
         </select>
         <input type="date" value={form.spent_on} onChange={update("spent_on")} required />
-        <button type="submit">Add expense</button>
+        <label
+          style={{
+            cursor: scanning ? "wait" : "pointer",
+            padding: "8px 12px",
+            borderRadius: "6px",
+            border: "1px dashed #888",
+            textAlign: "center",
+            fontSize: "0.9rem",
+          }}
+        >
+          {scanning ? "Scanning receipt..." : "📷 Scan Receipt (AI)"}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleReceiptUpload}
+            disabled={scanning}
+            style={{ display: "none" }}
+          />
+        </label>
+        <button type="submit" disabled={scanning}>
+          Add expense
+        </button>
       </form>
 
       <div className="columns">
