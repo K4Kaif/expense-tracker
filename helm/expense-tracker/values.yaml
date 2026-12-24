@@ -1,11 +1,11 @@
 api:
   image:
     repository: k4kaif/expense-api
-    tag: 9de8efd070b9599d43a58740c6a193f45ce0851c
+    tag: ff78b093da3f1897efae2427b8b5cf877d2cf167
 
 web:
   replicas: 2
   nodePort: 30100
   image:
     repository: k4kaif/expense-web
-    tag: 9de8efd070b9599d43a58740c6a193f45ce0851c
+    tag: ff78b093da3f1897efae2427b8b5cf877d2cf167
