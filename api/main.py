@@ -142,7 +142,7 @@ async def scan_receipt(file: UploadFile = File(...)):
 
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=[
                 types.Part.from_bytes(
                     data=image_bytes,
